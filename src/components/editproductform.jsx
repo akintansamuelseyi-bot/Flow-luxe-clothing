@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Save, X, ImagePlus } from 'lucide-react';
 import { toast } from 'sonner';
+import { API_URL } from '../services/api';
 
 const EditProductForm = ({ product, onProductUpdated, onCancel }) => {
   const [name, setName] = useState(product.name || '');
@@ -25,9 +26,7 @@ const EditProductForm = ({ product, onProductUpdated, onCancel }) => {
   useEffect(() => {
     const loadCategories = async () => {
       try {
-        const response = await fetch(
-          'http://localhost:5000/api/product-categories'
-        );
+        const response = await fetch(`${API_URL}/product-categories`);
         const data = await response.json();
 
         if (!response.ok || !data.success) {
@@ -77,16 +76,13 @@ const EditProductForm = ({ product, onProductUpdated, onCancel }) => {
         const formData = new FormData();
         formData.append('image', imageFile);
 
-        const uploadResponse = await fetch(
-          'http://localhost:5000/api/admin/products/upload',
-          {
-            method: 'POST',
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-            body: formData,
-          }
-        );
+        const uploadResponse = await fetch(`${API_URL}/admin/products/upload`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: formData,
+        });
 
         const uploadData = await uploadResponse.json();
 
@@ -101,24 +97,21 @@ const EditProductForm = ({ product, onProductUpdated, onCancel }) => {
       }
 
       // Update the existing product.
-      const response = await fetch(
-        `http://localhost:5000/api/admin/products/${product.id}`,
-        {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            name,
-            price: Number(price),
-            category_id: Number(categoryId),
-            description,
-            image_url: updatedImageUrl,
-            cloudinary_public_id: updatedCloudinaryPublicId,
-          }),
-        }
-      );
+      const response = await fetch(`${API_URL}/admin/products/${product.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name,
+          price: Number(price),
+          category_id: Number(categoryId),
+          description,
+          image_url: updatedImageUrl,
+          cloudinary_public_id: updatedCloudinaryPublicId,
+        }),
+      });
 
       const data = await response.json();
 

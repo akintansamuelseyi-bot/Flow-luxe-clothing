@@ -10,9 +10,9 @@ import {
   UserRound,
   Store,
 } from 'lucide-react';
-
 import logo from '../assets/flow new design.png';
 import { useShopping } from '../context/useshopping';
+import { API_URL } from '../services/api';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -22,9 +22,7 @@ const Navbar = () => {
   useEffect(() => {
     const fetchStoreLogo = async () => {
       try {
-        const response = await fetch(
-          'http://localhost:5000/api/admin/settings/public'
-        );
+        const response = await fetch(`${API_URL}/admin/settings/public`);
 
         const data = await response.json();
 

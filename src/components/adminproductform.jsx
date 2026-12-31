@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ImagePlus, X, Upload, LoaderCircle } from 'lucide-react';
 import useAuth from '../context/useAuth';
 import { toast } from 'sonner';
+import { API_URL } from '../services/api';
 
 const AdminProductForm = ({ onProductAdded }) => {
   const { customer } = useAuth();
@@ -24,9 +25,7 @@ const AdminProductForm = ({ onProductAdded }) => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await fetch(
-          'http://localhost:5000/api/product-categories'
-        );
+        const response = await fetch(`${API_URL}/product-categories`);
 
         const data = await response.json();
 
@@ -98,16 +97,13 @@ const AdminProductForm = ({ onProductAdded }) => {
       const formData = new FormData();
       formData.append('image', image);
 
-      const uploadResponse = await fetch(
-        'http://localhost:5000/api/admin/products/upload',
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          body: formData,
-        }
-      );
+      const uploadResponse = await fetch(`${API_URL}/admin/products/upload`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
 
       const uploadData = await uploadResponse.json();
 
@@ -116,24 +112,21 @@ const AdminProductForm = ({ onProductAdded }) => {
       }
 
       // STEP 2: Save product details in PostgreSQL.
-      const productResponse = await fetch(
-        'http://localhost:5000/api/admin/products',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            name,
-            price,
-            category_id: categoryId,
-            description,
-            image_url: uploadData.image.url,
-            cloudinary_public_id: uploadData.image.public_id,
-          }),
-        }
-      );
+      const productResponse = await fetch(`${API_URL}/admin/products`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name,
+          price,
+          category_id: categoryId,
+          description,
+          image_url: uploadData.image.url,
+          cloudinary_public_id: uploadData.image.public_id,
+        }),
+      });
 
       const productData = await productResponse.json();
 

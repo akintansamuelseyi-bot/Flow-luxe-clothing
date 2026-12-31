@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useAuth from '../context/useAuth';
 import logo from '../assets/flow new design.png';
+import { API_URL } from '../services/api';
 
 const Account = () => {
   const { customer, setCustomer, isCheckingAuth } = useAuth();
@@ -34,9 +35,8 @@ const Account = () => {
 
     // Choose the correct backend endpoint
     const endpoint = isRegister
-      ? 'http://localhost:5000/api/customers'
-      : 'http://localhost:5000/api/auth/login';
-
+      ? `${API_URL}/customers`
+      : `${API_URL}/auth/login`;
     try {
       setIsSubmitting(true);
       setMessage({ type: '', text: '' });
@@ -59,15 +59,12 @@ const Account = () => {
       if (!isRegister && data.token) {
         sessionStorage.setItem('flowLuxeToken', data.token);
 
-        const profileResponse = await fetch(
-          'http://localhost:5000/api/auth/me',
-          {
-            method: 'GET',
-            headers: {
-              Authorization: `Bearer ${data.token}`,
-            },
-          }
-        );
+        const profileResponse = await fetch(`${API_URL}/auth/me`, {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${data.token}`,
+          },
+        });
 
         const profileData = await profileResponse.json();
 
@@ -85,7 +82,7 @@ const Account = () => {
         text: data.message,
       });
       // Check whether the logged-in customer is an administrator.
-      const adminResponse = await fetch('http://localhost:5000/api/admin/me', {
+      const adminResponse = await fetch(`${API_URL}/admin/me`, {
         method: 'GET',
         headers: {
           Authorization: `Bearer ${data.token}`,

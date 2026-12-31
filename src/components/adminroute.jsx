@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import useAuth from '../context/useAuth';
+import { API_URL } from '../services/api';
 
 const AdminRoute = () => {
   const { customer, isCheckingAuth } = useAuth();
@@ -21,7 +22,7 @@ const AdminRoute = () => {
       try {
         const token = sessionStorage.getItem('flowLuxeToken');
 
-        const response = await fetch('http://localhost:5000/api/admin/me', {
+        const response = await fetch(`${API_URL}/admin/me`, {
           headers: {
             Authorization: `Bearer ${token || ''}`,
           },

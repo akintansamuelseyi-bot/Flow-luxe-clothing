@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, MessageCircle, Truck } from 'lucide-react';
+import { API_URL } from '../services/api';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -13,9 +14,7 @@ const Footer = () => {
   useEffect(() => {
     const fetchSocialLinks = async () => {
       try {
-        const response = await fetch(
-          'http://localhost:5000/api/admin/settings/public'
-        );
+        const response = await fetch(`${API_URL}/admin/settings/public`);
 
         const data = await response.json();
 

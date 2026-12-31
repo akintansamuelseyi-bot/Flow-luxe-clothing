@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { API_URL } from '../services/api';
 
 const PaymentCallback = () => {
   const { search } = useLocation();
@@ -41,18 +42,15 @@ const PaymentCallback = () => {
       }
 
       try {
-        const response = await fetch(
-          'http://localhost:5000/api/payments/verify',
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify({ reference }),
-            signal: controller.signal,
-          }
-        );
+        const response = await fetch(`${API_URL}/payments/verify`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ reference }),
+          signal: controller.signal,
+        });
 
         const data = await response.json();
 

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { AuthContext } from './authcontext';
+import { API_URL } from '../services/api';
 
 const AuthProvider = ({ children }) => {
   const [customer, setCustomer] = useState(null);
@@ -20,7 +21,7 @@ const AuthProvider = ({ children }) => {
 
     const restoreSession = async () => {
       try {
-        const response = await fetch('http://localhost:5000/api/auth/me', {
+        const response = await fetch(`${API_URL}/auth/me`, {
           method: 'GET',
           headers: {
             Authorization: `Bearer ${token}`,

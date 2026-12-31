@@ -15,6 +15,7 @@ import EditProductForm from '../components/editproductform';
 import useAuth from '../context/useAuth';
 import AdminProductForm from '../components/adminproductform';
 import { toast } from 'sonner';
+import { API_URL } from '../services/api';
 
 // Payment status colours
 const getPaymentStatusClasses = (status) => {
@@ -94,7 +95,7 @@ const Adminpage = () => {
   // Fetch products from the backend.
   // This function only fetches and returns data; it does not update React state.
   const fetchProducts = useCallback(async () => {
-    const response = await fetch('http://localhost:5000/api/products');
+    const response = await fetch(`${API_URL}/products`);
     const data = await response.json();
 
     if (!response.ok || !data.success) {
@@ -112,7 +113,7 @@ const Adminpage = () => {
       throw new Error('Your admin session has expired. Please log in again.');
     }
 
-    const response = await fetch('http://localhost:5000/api/admin/orders', {
+    const response = await fetch(`${API_URL}/admin/orders`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -136,7 +137,7 @@ const Adminpage = () => {
       const token = sessionStorage.getItem('flowLuxeToken');
 
       const response = await fetch(
-        `http://localhost:5000/api/admin/orders/${orderId}/status`,
+        `${API_URL}/admin/orders/${orderId}/status`,
         {
           method: 'PATCH',
           headers: {
@@ -243,15 +244,12 @@ const Adminpage = () => {
     try {
       const token = sessionStorage.getItem('flowLuxeToken');
 
-      const response = await fetch(
-        `http://localhost:5000/api/admin/products/${product.id}`,
-        {
-          method: 'DELETE',
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await fetch(`${API_URL}/admin/products/${product.id}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       const data = await response.json();
 
@@ -278,15 +276,12 @@ const Adminpage = () => {
         throw new Error('Your admin session has expired. Please log in again.');
       }
 
-      const response = await fetch(
-        'http://localhost:5000/api/admin/customers',
-        {
-          method: 'GET',
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await fetch(`${API_URL}/admin/customers`, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       const data = await response.json();
 
@@ -369,14 +364,11 @@ const Adminpage = () => {
         throw new Error('Your admin session has expired. Please log in again.');
       }
 
-      const response = await fetch(
-        'http://localhost:5000/api/admin/newsletter/subscribers',
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await fetch(`${API_URL}/admin/newsletter/subscribers`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       const data = await response.json();
 
@@ -471,20 +463,17 @@ const Adminpage = () => {
         </div>
       `;
 
-      const response = await fetch(
-        'http://localhost:5000/api/admin/newsletter/send',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            subject: campaignSubject.trim(),
-            html,
-          }),
-        }
-      );
+      const response = await fetch(`${API_URL}/admin/newsletter/send`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          subject: campaignSubject.trim(),
+          html,
+        }),
+      });
 
       const data = await response.json();
 
@@ -529,7 +518,7 @@ const Adminpage = () => {
         throw new Error('Your admin session has expired. Please log in again.');
       }
 
-      const response = await fetch('http://localhost:5000/api/admin/settings', {
+      const response = await fetch(`${API_URL}/admin/settings`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -590,7 +579,7 @@ const Adminpage = () => {
         throw new Error('Your admin session has expired. Please log in again.');
       }
 
-      const response = await fetch('http://localhost:5000/api/admin/settings', {
+      const response = await fetch(`${API_URL}/admin/settings`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -640,16 +629,13 @@ const Adminpage = () => {
     try {
       const token = sessionStorage.getItem('flowLuxeToken');
 
-      const response = await fetch(
-        'http://localhost:5000/api/admin/settings/logo/upload',
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          body: formData,
-        }
-      );
+      const response = await fetch(`${API_URL}/admin/settings/logo/upload`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
 
       const data = await response.json();
 

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { API_URL } from '../services/api';
 
 const Newsletter = () => {
   const [email, setEmail] = useState('');
@@ -22,16 +23,13 @@ const Newsletter = () => {
     setMessage('');
 
     try {
-      const response = await fetch(
-        'http://localhost:5000/api/newsletter/subscribe',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ email: email.trim() }),
-        }
-      );
+      const response = await fetch(`${API_URL}/newsletter/subscribe`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email: email.trim() }),
+      });
 
       const data = await response.json();
 
