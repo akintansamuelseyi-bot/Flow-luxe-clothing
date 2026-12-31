@@ -7,7 +7,7 @@ import {
   ArrowRight,
   ShoppingCart,
 } from 'lucide-react';
-
+import { toast } from 'sonner';
 import { useShopping } from '../context/useshopping';
 
 const Cart = () => {
@@ -157,7 +157,24 @@ const Cart = () => {
 
                     <button
                       type="button"
-                      onClick={() => removeFromCart(product.id, product.size)}
+                      onClick={() => {
+                        toast(`Remove ${product.title} from your cart?`, {
+                          action: {
+                            label: 'Remove',
+                            onClick: () => {
+                              removeFromCart(product.id, product.size);
+                              toast.success(
+                                `${product.title} removed from cart.`
+                              );
+                            },
+                          },
+                          cancel: {
+                            label: 'Cancel',
+                            onClick: () => {},
+                          },
+                          duration: 5000,
+                        });
+                      }}
                       className="flex items-center gap-1 text-sm text-red-500 transition hover:text-red-700"
                     >
                       <Trash2 size={16} />
@@ -183,7 +200,15 @@ const Cart = () => {
               <div className="mt-5 flex flex-wrap items-center gap-4">
                 <button
                   type="button"
-                  onClick={clearCart}
+                  onClick={() => {
+                    const confirmed = window.confirm(
+                      'Are you sure you want to clear your cart?'
+                    );
+
+                    if (confirmed) {
+                      clearCart();
+                    }
+                  }}
                   className="flex items-center gap-2 text-sm font-medium text-red-500 transition hover:text-red-700"
                 >
                   <Trash2 size={16} />

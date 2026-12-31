@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import useAuth from '../context/useAuth';
 import logo from '../assets/flow new design.png';
 
 const Account = () => {
   const { customer, setCustomer, isCheckingAuth } = useAuth();
+  const navigate = useNavigate();
   // Controls whether Login or Register is displayed
   const [activeTab, setActiveTab] = useState('register');
 
@@ -82,7 +84,22 @@ const Account = () => {
         type: 'success',
         text: data.message,
       });
+      // Check whether the logged-in customer is an administrator.
+      const adminResponse = await fetch('http://localhost:5000/api/admin/me', {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${data.token}`,
+        },
+      });
 
+      if (adminResponse.ok) {
+        const adminData = await adminResponse.json();
+
+        if (adminData.isAdmin === true) {
+          navigate('/admin', { replace: true });
+          return;
+        }
+      }
       // Clear the form after successful submission
       form.reset();
     } catch (error) {
@@ -114,6 +131,7 @@ const Account = () => {
     setCustomer(null);
     setActiveTab('login');
     setMessage({ type: 'success', text: 'You have logged out.' });
+    navigate('/');
   };
 
   if (isCheckingAuth) {

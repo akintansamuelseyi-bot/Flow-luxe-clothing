@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   ArrowBigRight,
   ShoppingCart,
@@ -8,48 +9,133 @@ import {
   Heart,
 } from 'lucide-react';
 import { useShopping } from '../context/useshopping';
-import products from '../data/products';
+import { getProducts } from '../services/api';
 
 const Categories = () => {
-  // Product currently being previewed
+  const [searchParams] = useSearchParams();
+
+  // Products fetched from the backend.
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  // Tracks which categories the customer has expanded.
+  const [expandedCategories, setExpandedCategories] = useState({});
+  // Product currently being previewed.
   const [selectedProduct, setSelectedProduct] = useState(null);
 
-  // Selected clothing size
+  // Selected clothing size.
   const [selectedSize, setSelectedSize] = useState('');
 
-  // Product quantity
+  // Product quantity.
   const [quantity, setQuantity] = useState(1);
 
-  // Shared shopping information
+  // Shared shopping information.
   const { addToCart, cartCount, toggleWishlist, isInWishlist } = useShopping();
 
-  // Open product preview
+  // Fetch products from the backend.
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        setError('');
+
+        const backendProducts = await getProducts();
+
+        const formattedProducts = backendProducts.map((product) => ({
+          ...product,
+          title: product.name,
+          item: product.category_name,
+          img: product.image_url,
+          price: Number(product.price),
+        }));
+
+        if (isMounted) {
+          setProducts(formattedProducts);
+        }
+      } catch (err) {
+        console.error('Error fetching products:', err);
+
+        if (isMounted) {
+          setError('Unable to load products. Please try again later.');
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchProducts();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Search products.
+  const searchTerm = searchParams.get('search')?.trim().toLowerCase() || '';
+
+  const normalize = (value = '') =>
+    value.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  const searchText = normalize(searchTerm);
+
+  const searchAliases = {
+    bumshort: 'bum short',
+    twopieces: 'two pieces',
+  };
+
+  const finalSearchText = searchAliases[searchText] || searchText;
+
+  const filteredProducts = products.filter((product) => {
+    return (
+      normalize(product.item).includes(finalSearchText) ||
+      normalize(product.title).includes(finalSearchText) ||
+      normalize(product.description).includes(finalSearchText)
+    );
+  });
+  // Get all available product categories.
+  const categories = [
+    ...new Set(products.map((product) => product.item).filter(Boolean)),
+  ];
+
+  // Expand or collapse a category.
+  const toggleCategory = (category) => {
+    setExpandedCategories((previous) => ({
+      ...previous,
+      [category]: !previous[category],
+    }));
+  };
+
+  // Open product preview.
   const handlePreview = (product) => {
     setSelectedProduct(product);
     setSelectedSize('');
     setQuantity(1);
   };
 
-  // Close product preview
+  // Close product preview.
   const closePreview = () => {
     setSelectedProduct(null);
     setSelectedSize('');
     setQuantity(1);
   };
 
-  // Increase quantity
+  // Increase quantity.
   const increaseQuantity = () => {
     setQuantity((previousQuantity) => previousQuantity + 1);
   };
 
-  // Decrease quantity
+  // Decrease quantity.
   const decreaseQuantity = () => {
     setQuantity((previousQuantity) =>
       previousQuantity > 1 ? previousQuantity - 1 : 1
     );
   };
 
-  // Add product to shared cart
+  // Add product to shared cart.
   const handleAddToCart = () => {
     if (!selectedSize) {
       alert('Please select a size before adding this item to your cart.');
@@ -71,77 +157,194 @@ const Categories = () => {
           <h2 className="text-xl font-semibold md:text-2xl">
             Shop By Category
           </h2>
-
-          <button
-            type="button"
-            className="my-4 flex items-center rounded-2xl border border-white/80 bg-violet-50 p-2 shadow-[inset_2px_2px_5px_#d9c5cc,inset_-2px_-2px_5px_#ffffff] transition-all duration-300 hover:-translate-y-1"
-          >
-            View All
-            <ArrowBigRight size={18} className="ml-2" />
-          </button>
         </div>
 
         {/* PRODUCTS */}
         <div className="mx-auto py-6">
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
-            {products.map((product) => (
-              <div
-                key={product.id}
-                className="overflow-hidden rounded-2xl bg-white p-2 shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl md:p-3"
-              >
-                {/* PRODUCT IMAGE */}
-                <div className="relative overflow-hidden rounded-lg">
-                  <img
-                    src={product.img}
-                    alt={product.title}
-                    className="h-48 w-full object-contain transition duration-500 hover:scale-105 md:h-64"
-                  />
+          {/* LOADING MESSAGE */}
+          {loading && (
+            <p className="py-10 text-center text-gray-600">
+              Loading products...
+            </p>
+          )}
 
-                  {/* WISHLIST BUTTON */}
-                  <button
-                    type="button"
-                    onClick={() => toggleWishlist(product)}
-                    aria-label={
-                      isInWishlist(product.id)
-                        ? 'Remove from wishlist'
-                        : 'Add to wishlist'
-                    }
-                    className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-md transition hover:scale-110"
-                  >
-                    <Heart
-                      size={20}
-                      className={
-                        isInWishlist(product.id)
-                          ? 'fill-pink-500 text-pink-500'
-                          : 'text-gray-600'
-                      }
-                    />
-                  </button>
+          {/* ERROR MESSAGE */}
+          {error && <p className="py-10 text-center text-red-600">{error}</p>}
+
+          {/* PRODUCT GRID */}
+          {!loading && !error && (
+            <>
+              {/* WHEN CUSTOMER SEARCHES, SHOW ALL MATCHING PRODUCTS */}
+              {searchTerm ? (
+                <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
+                  {filteredProducts.map((product) => (
+                    <div
+                      key={product.id}
+                      className="overflow-hidden rounded-2xl bg-white p-2 shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl md:p-3"
+                    >
+                      <div className="relative overflow-hidden rounded-lg">
+                        {product.img ? (
+                          <img
+                            src={product.img}
+                            alt={product.title}
+                            className="h-48 w-full object-contain transition duration-500 hover:scale-105 md:h-64"
+                          />
+                        ) : (
+                          <div className="flex h-48 w-full items-center justify-center bg-gray-100 text-sm text-gray-500 md:h-64">
+                            Image coming soon
+                          </div>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => toggleWishlist(product)}
+                          aria-label={
+                            isInWishlist(product.id)
+                              ? 'Remove from wishlist'
+                              : 'Add to wishlist'
+                          }
+                          className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-md transition hover:scale-110"
+                        >
+                          <Heart
+                            size={20}
+                            className={
+                              isInWishlist(product.id)
+                                ? 'fill-pink-500 text-pink-500'
+                                : 'text-gray-600'
+                            }
+                          />
+                        </button>
+                      </div>
+
+                      <div className="mt-3">
+                        <h2 className="text-sm font-medium md:text-base">
+                          {product.title}
+                        </h2>
+
+                        <p className="mt-1 text-gray-700">
+                          ₦{product.price.toLocaleString()}
+                        </p>
+
+                        <button
+                          type="button"
+                          onClick={() => handlePreview(product)}
+                          className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-pink-200 bg-violet-50 p-2 text-pink-400 shadow-[inset_2px_2px_5px_#d9c5cc,inset_-2px_-2px_5px_#ffffff] transition-all duration-300 hover:-translate-y-1"
+                        >
+                          <ShoppingCart size={18} />
+                          Preview
+                        </button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
+              ) : (
+                /* WHEN THERE IS NO SEARCH, DISPLAY CATEGORY SECTIONS */
+                <div className="space-y-12">
+                  {categories.map((category) => {
+                    const categoryProducts = filteredProducts.filter(
+                      (product) => product.item === category
+                    );
 
-                {/* PRODUCT INFORMATION */}
-                <div className="mt-3">
-                  <h2 className="text-sm font-medium md:text-base">
-                    {product.title}
-                  </h2>
+                    const showAll = expandedCategories[category];
 
-                  <p className="mt-1 text-gray-700">
-                    ₦{product.price.toLocaleString()}
-                  </p>
+                    const visibleProducts = showAll
+                      ? categoryProducts
+                      : categoryProducts.slice(0, 4);
 
-                  {/* PREVIEW BUTTON */}
-                  <button
-                    type="button"
-                    onClick={() => handlePreview(product)}
-                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-pink-200 bg-violet-50 p-2 text-pink-400 shadow-[inset_2px_2px_5px_#d9c5cc,inset_-2px_-2px_5px_#ffffff] transition-all duration-300 hover:-translate-y-1"
-                  >
-                    <ShoppingCart size={18} />
-                    Preview
-                  </button>
+                    return (
+                      <section key={category}>
+                        <div className="mb-5 flex items-center justify-between">
+                          <h3 className="text-lg font-semibold md:text-xl">
+                            {category}
+                          </h3>
+
+                          {categoryProducts.length > 4 && (
+                            <button
+                              type="button"
+                              onClick={() => toggleCategory(category)}
+                              className="flex items-center gap-2 rounded-2xl border border-white/80 bg-violet-50 p-2 text-sm font-medium shadow-[inset_2px_2px_5px_#d9c5cc,inset_-2px_-2px_5px_#ffffff] transition hover:-translate-y-1"
+                            >
+                              {showAll ? 'Show Less' : 'View All'}
+                              <ArrowBigRight size={18} />
+                            </button>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
+                          {visibleProducts.map((product) => (
+                            <div
+                              key={product.id}
+                              className="overflow-hidden rounded-2xl bg-white p-2 shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl md:p-3"
+                            >
+                              <div className="relative overflow-hidden rounded-lg">
+                                {product.img ? (
+                                  <img
+                                    src={product.img}
+                                    alt={product.title}
+                                    className="h-48 w-full object-contain transition duration-500 hover:scale-105 md:h-64"
+                                  />
+                                ) : (
+                                  <div className="flex h-48 w-full items-center justify-center bg-gray-100 text-sm text-gray-500 md:h-64">
+                                    Image coming soon
+                                  </div>
+                                )}
+
+                                <button
+                                  type="button"
+                                  onClick={() => toggleWishlist(product)}
+                                  aria-label={
+                                    isInWishlist(product.id)
+                                      ? 'Remove from wishlist'
+                                      : 'Add to wishlist'
+                                  }
+                                  className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-md transition hover:scale-110"
+                                >
+                                  <Heart
+                                    size={20}
+                                    className={
+                                      isInWishlist(product.id)
+                                        ? 'fill-pink-500 text-pink-500'
+                                        : 'text-gray-600'
+                                    }
+                                  />
+                                </button>
+                              </div>
+
+                              <div className="mt-3">
+                                <h2 className="text-sm font-medium md:text-base">
+                                  {product.title}
+                                </h2>
+
+                                <p className="mt-1 text-gray-700">
+                                  ₦{product.price.toLocaleString()}
+                                </p>
+
+                                <button
+                                  type="button"
+                                  onClick={() => handlePreview(product)}
+                                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-pink-200 bg-violet-50 p-2 text-pink-400 shadow-[inset_2px_2px_5px_#d9c5cc,inset_-2px_-2px_5px_#ffffff] transition-all duration-300 hover:-translate-y-1"
+                                >
+                                  <ShoppingCart size={18} />
+                                  Preview
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </section>
+                    );
+                  })}
                 </div>
-              </div>
-            ))}
-          </div>
+              )}
+            </>
+          )}
+
+          {/* NO SEARCH RESULTS MESSAGE */}
+          {!loading && !error && filteredProducts.length === 0 && (
+            <p className="py-10 text-center text-gray-600">
+              No products found for "{searchTerm}". Please try another search.
+            </p>
+          )}
         </div>
       </div>
 
@@ -168,11 +371,15 @@ const Categories = () => {
             <div className="grid md:grid-cols-2">
               {/* PRODUCT IMAGE */}
               <div className="flex min-h-87.5 items-center justify-center bg-gray-100 p-6 md:min-h-125">
-                <img
-                  src={selectedProduct.img}
-                  alt={selectedProduct.title}
-                  className="max-h-112.5 w-full object-contain"
-                />
+                {selectedProduct.img ? (
+                  <img
+                    src={selectedProduct.img}
+                    alt={selectedProduct.title}
+                    className="max-h-112.5 w-full object-contain"
+                  />
+                ) : (
+                  <p className="text-gray-500">Image coming soon</p>
+                )}
               </div>
 
               {/* PRODUCT DETAILS */}

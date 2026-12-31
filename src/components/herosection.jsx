@@ -1,4 +1,5 @@
 import flow from '../assets/flow.jpg';
+import { Link } from 'react-router-dom';
 const HeroSection = () => {
   return (
     <section className="w-full bg-white">
@@ -33,17 +34,21 @@ const HeroSection = () => {
                 Discover elegant pieces designed to make you feel confident,
                 beautiful, and uniquely you.{' '}
               </p>{' '}
-              <div className=" flex gap-6">
-                {' '}
-                <button className="mt-7 rounded-b-md bg-white px-4 py-2 text-sm font-medium uppercase border-white/80 shadow-[inset_2px_2px_5px_#d9c5cc,inset_-2px_-2px_5px_#ffffff] transition-all duration-300 hover:-translate-y-1 hover:bg-gray-200 hover:shadow-[inset_2px_2px_5px_#d9c5cc,inset_-2px_-2px_5px_#ffffff] sm:px-4 sm:py-2 mb-10">
-                  {' '}
-                  Shop Now{' '}
-                </button>
-                <button className="mt-7 rounded-b-md bg-white px-4 py-2 text-sm font-medium uppercase border-white/80 shadow-[inset_2px_2px_5px_#d9c5cc,inset_-2px_-2px_5px_#ffffff] transition-all duration-300 hover:-translate-y-1 hover:bg-gray-200 hover:shadow-[inset_2px_2px_5px_#d9c5cc,inset_-2px_-2px_5px_#ffffff] sm:px-4 sm:py-2 mb-10">
-                  {' '}
-                  New Arrivals{' '}
-                </button>
-              </div>{' '}
+              <div className="flex gap-6">
+                <Link
+                  to="/shop"
+                  className="mt-7 mb-10 rounded-b-md bg-white px-4 py-2 text-sm font-medium uppercase shadow-[inset_2px_2px_5px_#d9c5cc,inset_-2px_-2px_5px_#ffffff] transition-all duration-300 hover:-translate-y-1 hover:bg-gray-200 hover:shadow-[inset_2px_2px_5px_#d9c5cc,inset_-2px_-2px_5px_#ffffff] sm:px-4 sm:py-2"
+                >
+                  Shop Now
+                </Link>
+
+                <Link
+                  to="/shop"
+                  className="mt-7 mb-10 rounded-b-md bg-white px-4 py-2 text-sm font-medium uppercase shadow-[inset_2px_2px_5px_#d9c5cc,inset_-2px_-2px_5px_#ffffff] transition-all duration-300 hover:-translate-y-1 hover:bg-gray-200 hover:shadow-[inset_2px_2px_5px_#d9c5cc,inset_-2px_-2px_5px_#ffffff] sm:px-4 sm:py-2"
+                >
+                  New Arrivals
+                </Link>
+              </div>
             </div>{' '}
           </div>{' '}
           {/* Model / Clothing Image */}{' '}

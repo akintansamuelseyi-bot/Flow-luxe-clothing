@@ -5,15 +5,15 @@ const Contact = () => {
     {
       icon: Phone,
       title: 'Phone Number',
-      value: '09163402353',
-      link: 'tel:09163402353',
+      value: '09075000818',
+      link: 'tel:09075000818',
       description: 'Give us a call',
     },
     {
       icon: MessageCircle,
       title: 'WhatsApp',
-      value: '09163402353',
-      link: 'https://wa.me/2349163402353',
+      value: '09075000818',
+      link: 'https://wa.me/2349075000818',
       description: 'Chat with our team',
     },
     {
@@ -258,7 +258,6 @@ const Contact = () => {
                   className="w-full resize-none rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm outline-none transition focus:border-pink-400 focus:bg-white focus:ring-2 focus:ring-pink-100"
                 />
               </div>
-
               {/* Submit Button */}
               <button
                 type="submit"

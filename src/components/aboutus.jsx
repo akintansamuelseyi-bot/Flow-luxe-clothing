@@ -81,11 +81,8 @@ const Aboutus = () => {
               listening to our customers, and finding ways to make{' '}
               <span className="text-pink-500">FLOW LUXE</span> a place where
               fashion feels personal.
-            </p>{' '}
-            <p p className="mt-4">
-              {' '}
-              Your style doesn't have to follow a formula.{' '}
-            </p>{' '}
+            </p>
+            <p className="mt-4">Your style doesn't have to follow a formula.</p>
             <ul>
               <li>
                 It can be <span className="text-pink-500"> BOLD.</span>

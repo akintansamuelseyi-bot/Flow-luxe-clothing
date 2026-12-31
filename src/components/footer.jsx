@@ -1,9 +1,39 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, MessageCircle, Truck } from 'lucide-react';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
+  const [socialLinks, setSocialLinks] = useState({
+    instagram_url: '',
+    facebook_url: '',
+    tiktok_url: '',
+    whatsapp_url: '',
+  });
+  useEffect(() => {
+    const fetchSocialLinks = async () => {
+      try {
+        const response = await fetch(
+          'http://localhost:5000/api/admin/settings/public'
+        );
 
+        const data = await response.json();
+
+        if (response.ok && data.settings) {
+          setSocialLinks({
+            instagram_url: data.settings.instagram_url || '',
+            facebook_url: data.settings.facebook_url || '',
+            tiktok_url: data.settings.tiktok_url || '',
+            whatsapp_url: data.settings.whatsapp_url || '',
+          });
+        }
+      } catch (error) {
+        console.error('Error fetching social media links:', error);
+      }
+    };
+
+    fetchSocialLinks();
+  }, []);
   const shopLinks = [
     'New Arrivals',
     'Best Sellers',
@@ -46,17 +76,19 @@ const Footer = () => {
             <ul className="space-y-4">
               <li>
                 <a
-                  href="tel:09163402353"
+                  href="tel:09075000818"
                   className={`${linkStyle} flex items-center gap-2`}
                 >
                   <Phone size={16} />
-                  09163402353
+                  09075000818
                 </a>
               </li>
 
               <li>
                 <a
-                  href="https://wa.me/2349163402353"
+                  href={
+                    socialLinks.whatsapp_url || 'https://wa.me/2349075000818'
+                  }
                   target="_blank"
                   rel="noreferrer"
                   className={`${linkStyle} flex items-center gap-2`}
@@ -150,6 +182,59 @@ const Footer = () => {
             >
               Start Shopping
             </Link>
+          </div>
+        </div>
+        {/* Social Media Section */}
+        {/* Social Media Section */}
+        <div className="mt-10 text-center">
+          <h2 className="mb-5 text-lg font-semibold text-gray-800">
+            Follow FLOW LUXE
+          </h2>
+
+          <div className="flex flex-wrap justify-center gap-6">
+            {socialLinks.instagram_url && (
+              <a
+                href={socialLinks.instagram_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-gray-600 transition-colors hover:text-pink-600"
+              >
+                Instagram
+              </a>
+            )}
+
+            {socialLinks.facebook_url && (
+              <a
+                href={socialLinks.facebook_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-gray-600 transition-colors hover:text-pink-600"
+              >
+                Facebook
+              </a>
+            )}
+
+            {socialLinks.tiktok_url && (
+              <a
+                href={socialLinks.tiktok_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-gray-600 transition-colors hover:text-pink-600"
+              >
+                TikTok
+              </a>
+            )}
+
+            {socialLinks.whatsapp_url && (
+              <a
+                href={socialLinks.whatsapp_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-gray-600 transition-colors hover:text-pink-600"
+              >
+                WhatsApp
+              </a>
+            )}
           </div>
         </div>
 

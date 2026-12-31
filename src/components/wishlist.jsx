@@ -7,7 +7,7 @@ import {
   Trash2,
   ArrowLeft,
 } from 'lucide-react';
-
+import { toast } from 'sonner';
 import { useShopping } from '../context/useshopping';
 
 const sizes = ['S', 'M', 'L', 'XL', 'XXL'];
@@ -96,7 +96,16 @@ const Wishlist = () => {
 
                   <button
                     type="button"
-                    onClick={() => removeFromWishlist(product.id)}
+                    onClick={() => {
+                      const confirmed = window.confirm(
+                        `Are you sure you want to remove ${product.title} from your wishlist?`
+                      );
+
+                      if (confirmed) {
+                        removeFromWishlist(product.id);
+                        toast.success(`${product.title} removed from wishlist`);
+                      }
+                    }}
                     aria-label={`Remove ${product.title} from wishlist`}
                     className="absolute right-4 top-4 rounded-full bg-white p-2 text-pink-400 shadow-md transition hover:scale-110"
                   >

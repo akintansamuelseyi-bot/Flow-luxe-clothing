@@ -11,6 +11,8 @@ const CartDrawer = () => {
     isCartOpen,
     setIsCartOpen,
     removeFromCart,
+    updateCartQuantity,
+    clearCart,
   } = useShopping();
 
   const closeDrawer = () => setIsCartOpen(false);
@@ -93,6 +95,24 @@ const CartDrawer = () => {
             </div>
           ) : (
             <div className="space-y-5">
+              <div className="mb-4 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const confirmed = window.confirm(
+                      'Are you sure you want to clear your cart?'
+                    );
+
+                    if (confirmed) {
+                      clearCart();
+                    }
+                  }}
+                  className="flex items-center gap-2 text-xs font-medium text-red-500 transition hover:text-red-700"
+                >
+                  <Trash2 size={15} />
+                  Clear Cart
+                </button>
+              </div>
               {cart.map((product) => (
                 <article
                   key={`${product.id}-${product.size}`}
@@ -116,18 +136,60 @@ const CartDrawer = () => {
                     </p>
 
                     <p className="mt-2 text-sm font-semibold text-gray-800">
-                      {formatPrice(product.price)}
+                      {formatPrice(product.price * product.quantity)}
                     </p>
 
-                    <p className="mt-1 text-xs text-gray-500">
-                      Quantity: {product.quantity}
-                    </p>
+                    {/* Quantity Controls */}
+                    <div className="mt-3 flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateCartQuantity(
+                            product.id,
+                            product.size,
+                            product.quantity - 1
+                          )
+                        }
+                        disabled={product.quantity <= 1}
+                        aria-label={`Decrease quantity of ${product.title}`}
+                        className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 text-gray-700 transition hover:border-pink-400 hover:text-pink-600 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        −
+                      </button>
+
+                      <span className="min-w-5 text-center text-sm font-medium">
+                        {product.quantity}
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateCartQuantity(
+                            product.id,
+                            product.size,
+                            product.quantity + 1
+                          )
+                        }
+                        aria-label={`Increase quantity of ${product.title}`}
+                        className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 text-gray-700 transition hover:border-pink-400 hover:text-pink-600"
+                      >
+                        +
+                      </button>
+                    </div>
                   </div>
 
                   {/* Remove Product */}
                   <button
                     type="button"
-                    onClick={() => removeFromCart(product.id, product.size)}
+                    onClick={() => {
+                      const confirmed = window.confirm(
+                        `Are you sure you want to remove ${product.title} from your cart?`
+                      );
+
+                      if (confirmed) {
+                        removeFromCart(product.id, product.size);
+                      }
+                    }}
                     aria-label={`Remove ${product.title} from cart`}
                     className="self-start text-gray-400 transition hover:text-red-500"
                   >

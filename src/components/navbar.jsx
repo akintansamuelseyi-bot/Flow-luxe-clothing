@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import useAuth from '../context/useAuth';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -18,6 +18,28 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [showMobileSearch, setShowMobileSearch] = useState(false);
+  const [storeLogo, setStoreLogo] = useState('');
+  useEffect(() => {
+    const fetchStoreLogo = async () => {
+      try {
+        const response = await fetch(
+          'http://localhost:5000/api/admin/settings/public'
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error('Failed to fetch store logo.');
+        }
+
+        setStoreLogo(data.settings.store_logo_url || '');
+      } catch (error) {
+        console.error('Store logo fetch error:', error);
+      }
+    };
+
+    fetchStoreLogo();
+  }, []);
 
   const navigate = useNavigate();
 
@@ -82,7 +104,7 @@ const Navbar = () => {
           {/* Brand Logo */}
           <Link to="/" onClick={closeMenu} className="shrink-0">
             <img
-              src={logo}
+              src={storeLogo || logo}
               alt="Flow Luxe Clothing"
               className="h-14 w-auto object-contain md:h-16"
             />

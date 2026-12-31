@@ -1,3 +1,4 @@
+import Footer from '../components/footer';
 import Navbar from '../components/navbar';
 import PaymentCallback from '../components/paymentcallback';
 
@@ -6,7 +7,7 @@ const Paymentcallbackpage = () => {
     <div>
       <Navbar />
       <PaymentCallback />
-      <footer />
+      <Footer />
     </div>
   );
 };
