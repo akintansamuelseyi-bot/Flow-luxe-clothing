@@ -5,10 +5,10 @@ import { Toaster } from 'sonner';
 import AdminRoute from './components/adminroute';
 import CartDrawer from './components/cartdrawer';
 
-const Homepage = lazy(() => import('./pages/Homepage'));
-const Contactus = lazy(() => import('./pages/Contactus'));
-const Shoppage = lazy(() => import('./pages/Shoppage'));
-const Aboutpage = lazy(() => import('./pages/Aboutpage'));
+const Homepage = lazy(() => import('./pages/homepage'));
+const Contactus = lazy(() => import('./pages/contactus'));
+const Shoppage = lazy(() => import('./pages/shoppage'));
+const Aboutpage = lazy(() => import('./pages/aboutpage'));
 const Privacypage = lazy(() => import('./pages/privacypage'));
 const Refundpage = lazy(() => import('./pages/refundpage'));
 const Termspage = lazy(() => import('./pages/termspage'));
