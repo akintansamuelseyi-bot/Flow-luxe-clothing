@@ -246,7 +246,9 @@ const Footer = () => {
 
             <p className="text-sm text-gray-600">
               Built by{' '}
-              <span className="font-semibold text-pink-500">Sammiedev</span>
+              <span className="font-semibold text-pink-500">
+                Akinsamx Digital
+              </span>
             </p>
           </div>
 
