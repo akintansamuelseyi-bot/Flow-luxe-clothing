@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { API_URL } from '../services/api';
+import { useShopping } from '../context/useshopping';
 
 const PaymentCallback = () => {
   const { search } = useLocation();
   const navigate = useNavigate();
-
+  const { clearCart } = useShopping();
   const [paymentStatus, setPaymentStatus] = useState({
     status: 'checking',
     message: 'Please wait while we confirm your payment.',
@@ -59,6 +60,8 @@ const PaymentCallback = () => {
         }
 
         if (isMounted) {
+          clearCart();
+
           setPaymentStatus({
             status: 'success',
             message: 'Your payment has been confirmed successfully!',
@@ -83,7 +86,7 @@ const PaymentCallback = () => {
       isMounted = false;
       controller.abort();
     };
-  }, [search]);
+  }, [search, clearCart]);
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">

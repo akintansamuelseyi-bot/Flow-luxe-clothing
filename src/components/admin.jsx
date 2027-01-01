@@ -1079,10 +1079,9 @@ const Adminpage = () => {
                           <span
                             className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${getOrderStatusClasses(order.order_status)}`}
                           >
-                            {order.order_status}
+                            Order Status: {order.order_status}
                           </span>
                         </div>
-
                         <button
                           type="button"
                           onClick={() =>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { API_URL } from '../services/api';
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,6 +16,8 @@ import { useShopping } from '../context/useshopping';
 
 const Checkout = () => {
   const { cart, cartCount, cartTotal } = useShopping();
+  const navigate = useNavigate();
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const [customerDetails, setCustomerDetails] = useState({
     fullName: '',
@@ -46,12 +49,79 @@ const Checkout = () => {
     }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
-    setMessage(
-      'Your checkout details have been validated. Payment integration is the next step. Your delivery fee will be confirmed separately by FLOW LUXE.'
-    );
+    const token = sessionStorage.getItem('flowLuxeToken');
+
+    if (!token) {
+      setMessage('Please log in to continue with your order.');
+      navigate('/account');
+      return;
+    }
+
+    if (cart.length === 0) {
+      setMessage('Your cart is empty.');
+      return;
+    }
+
+    try {
+      setIsProcessing(true);
+      setMessage('');
+
+      // Step 1: Create the order.
+      const orderResponse = await fetch(`${API_URL}/orders`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          deliveryName: customerDetails.fullName,
+          deliveryAddress: [customerDetails.address, customerDetails.apartment]
+            .filter(Boolean)
+            .join(', '),
+          deliveryCity: customerDetails.city,
+          deliveryState: customerDetails.state,
+          deliveryPhone: customerDetails.phone,
+          items: cart.map((item) => ({
+            productId: Number(item.id),
+            quantity: Number(item.quantity),
+          })),
+        }),
+      });
+
+      const orderData = await orderResponse.json();
+
+      if (!orderResponse.ok || !orderData.order?.id) {
+        throw new Error(orderData.message || 'Unable to create your order.');
+      }
+
+      // Step 2: Initialize Paystack payment.
+      const paymentResponse = await fetch(`${API_URL}/payments/initialize`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          orderId: orderData.order.id,
+        }),
+      });
+
+      const paymentData = await paymentResponse.json();
+
+      if (!paymentResponse.ok || !paymentData.payment?.authorization_url) {
+        throw new Error(paymentData.message || 'Unable to initialize payment.');
+      }
+
+      // Step 3: Redirect to Paystack.
+      window.location.assign(paymentData.payment.authorization_url);
+    } catch (error) {
+      console.error('Checkout error:', error);
+      setMessage(error.message || 'Something went wrong during checkout.');
+      setIsProcessing(false);
+    }
   };
 
   const inputClass =
@@ -381,9 +451,12 @@ const Checkout = () => {
               {/* Submit */}
               <button
                 type="submit"
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-pink-400 px-6 py-4 text-sm font-semibold text-white transition hover:bg-pink-500"
+                disabled={isProcessing}
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-pink-400 px-6 py-4 text-sm font-semibold text-white transition hover:bg-pink-500 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Continue to Payment
+                {isProcessing
+                  ? 'Redirecting to Payment...'
+                  : 'Continue to Payment'}
                 <ArrowRight size={18} />
               </button>
 
