@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useAuth from '../context/useAuth';
 import logo from '../assets/flow new design.png';
@@ -6,6 +6,9 @@ import { API_URL } from '../services/api';
 
 const Account = () => {
   const { customer, setCustomer, isCheckingAuth } = useAuth();
+  const [orders, setOrders] = useState([]);
+  const [isLoadingOrders, setIsLoadingOrders] = useState(false);
+  const [ordersError, setOrdersError] = useState('');
   const navigate = useNavigate();
   // Controls whether Login or Register is displayed
   const [activeTab, setActiveTab] = useState('register');
@@ -121,6 +124,39 @@ const Account = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isRegister = activeTab === 'register';
+  useEffect(() => {
+    const fetchMyOrders = async () => {
+      const token = sessionStorage.getItem('flowLuxeToken');
+
+      if (!customer || !token) return;
+
+      try {
+        setIsLoadingOrders(true);
+        setOrdersError('');
+
+        const response = await fetch(`${API_URL}/orders/my-orders`, {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || 'Unable to load your orders.');
+        }
+
+        setOrders(data.orders || []);
+      } catch (error) {
+        setOrdersError(error.message || 'Unable to load your orders.');
+      } finally {
+        setIsLoadingOrders(false);
+      }
+    };
+
+    fetchMyOrders();
+  }, [customer]);
   // Restore customer session when the account page loads
 
   const handleLogout = () => {
@@ -160,6 +196,263 @@ const Account = () => {
           <p className="mt-2 text-sm text-gray-500">
             Phone: {customer.phone || 'Not provided'}
           </p>
+          {/* Customer Order History */}
+
+          <div className="mt-10 border-t border-gray-100 pt-8 text-left">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-2xl font-bold tracking-tight text-gray-900">
+                  My Orders
+                </h2>
+                <p className="mt-1 text-sm text-gray-500">
+                  Keep track of your purchases and delivery progress.
+                </p>
+              </div>
+
+              <span className="rounded-full bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700">
+                {orders.length} {orders.length === 1 ? 'Order' : 'Orders'}
+              </span>
+            </div>
+
+            {isLoadingOrders && (
+              <p className="mt-6 text-sm text-gray-500">
+                Loading your orders...
+              </p>
+            )}
+
+            {ordersError && (
+              <p className="mt-6 rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-600">
+                {ordersError}
+              </p>
+            )}
+
+            {!isLoadingOrders && !ordersError && orders.length === 0 && (
+              <div className="mt-6 rounded-2xl border border-dashed border-gray-300 bg-gray-50 px-5 py-10 text-center">
+                <p className="font-semibold text-gray-800">No orders yet</p>
+                <p className="mt-2 text-sm text-gray-500">
+                  Your purchases will appear here when you place your first
+                  order.
+                </p>
+              </div>
+            )}
+
+            {!isLoadingOrders && !ordersError && orders.length > 0 && (
+              <div className="mt-6 space-y-5">
+                {orders.map((order) => {
+                  const statusStyles = {
+                    pending: 'bg-amber-50 text-amber-700 ring-amber-200',
+                    processing: 'bg-blue-50 text-blue-700 ring-blue-200',
+                    dispatched: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
+                    delivered: 'bg-green-50 text-green-700 ring-green-200',
+                    cancelled: 'bg-red-50 text-red-700 ring-red-200',
+                  };
+
+                  const paymentStyles =
+                    order.payment_status === 'paid'
+                      ? 'bg-green-50 text-green-700'
+                      : 'bg-amber-50 text-amber-700';
+                  const trackingSteps = [
+                    'pending',
+                    'processing',
+                    'dispatched',
+                    'delivered',
+                  ];
+
+                  const currentStep = trackingSteps.indexOf(order.order_status);
+
+                  return (
+                    <div
+                      key={order.order_id}
+                      className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 bg-gray-50/70 px-5 py-4">
+                        <div>
+                          <h3 className="font-bold text-gray-900">
+                            Order #{order.order_id}
+                          </h3>
+                          <p className="mt-1 text-xs text-gray-500">
+                            {new Date(order.created_at).toLocaleDateString(
+                              'en-NG',
+                              {
+                                day: 'numeric',
+                                month: 'long',
+                                year: 'numeric',
+                              }
+                            )}
+                          </p>
+                        </div>
+
+                        <span
+                          className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize ring-1 ${
+                            statusStyles[order.order_status] ||
+                            'bg-gray-100 text-gray-700 ring-gray-200'
+                          }`}
+                        >
+                          {order.order_status}
+                        </span>
+                      </div>
+
+                      <div className="space-y-4 px-5 py-5">
+                        {order.order_status === 'cancelled' ? (
+                          <div className="rounded-xl bg-red-50 p-4">
+                            <p className="text-sm font-semibold text-red-700">
+                              This order has been cancelled.
+                            </p>
+                          </div>
+                        ) : (
+                          <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
+                            <p className="mb-5 text-sm font-semibold text-gray-800">
+                              Order Progress
+                            </p>
+
+                            <div className="flex items-center">
+                              {trackingSteps.map((step, index) => {
+                                const completed = currentStep >= index;
+
+                                return (
+                                  <Fragment key={step}>
+                                    <div className="flex flex-1 flex-col items-center">
+                                      <div
+                                        className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${
+                                          completed
+                                            ? 'bg-green-600 text-white'
+                                            : 'bg-gray-200 text-gray-500'
+                                        }`}
+                                      >
+                                        {completed ? '✓' : index + 1}
+                                      </div>
+
+                                      <span
+                                        className={`mt-2 text-center text-[10px] font-medium capitalize sm:text-xs ${
+                                          completed
+                                            ? 'text-green-700'
+                                            : 'text-gray-400'
+                                        }`}
+                                      >
+                                        {step === 'pending' ? 'Placed' : step}
+                                      </span>
+                                    </div>
+
+                                    {index < trackingSteps.length - 1 && (
+                                      <div
+                                        className={`mb-5 h-1 flex-1 rounded-full ${
+                                          currentStep > index
+                                            ? 'bg-green-600'
+                                            : 'bg-gray-200'
+                                        }`}
+                                      />
+                                    )}
+                                  </Fragment>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+
+                        <div>
+                          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-400">
+                            Order Items
+                          </p>
+
+                          <div className="space-y-3">
+                            {order.items.map((item) => (
+                              <div
+                                key={item.id}
+                                className="flex items-start justify-between gap-4 text-sm"
+                              >
+                                <div>
+                                  <p className="font-medium text-gray-800">
+                                    {item.productName}
+                                  </p>
+                                  <p className="mt-1 text-xs text-gray-500">
+                                    Quantity: {item.quantity}
+                                  </p>
+                                </div>
+
+                                <span className="whitespace-nowrap font-semibold text-gray-800">
+                                  ₦
+                                  {Number(item.subtotal).toLocaleString(
+                                    'en-NG'
+                                  )}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <details className="group border-t border-gray-100 pt-4">
+                          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-gray-700">
+                            <span>View Delivery Details</span>
+                            <span className="text-gray-400 transition-transform group-open:rotate-180">
+                              ▼
+                            </span>
+                          </summary>
+
+                          <div className="mt-4 space-y-3 rounded-xl bg-gray-50 p-4 text-sm">
+                            <div>
+                              <p className="text-xs text-gray-500">
+                                Delivery Name
+                              </p>
+                              <p className="mt-1 font-medium text-gray-800">
+                                {order.delivery_name}
+                              </p>
+                            </div>
+
+                            <div>
+                              <p className="text-xs text-gray-500">
+                                Delivery Address
+                              </p>
+                              <p className="mt-1 font-medium text-gray-800">
+                                {order.delivery_address}
+                              </p>
+                            </div>
+
+                            <div>
+                              <p className="text-xs text-gray-500">
+                                City / State
+                              </p>
+                              <p className="mt-1 font-medium text-gray-800">
+                                {order.delivery_city}, {order.delivery_state}
+                              </p>
+                            </div>
+
+                            <div>
+                              <p className="text-xs text-gray-500">
+                                Delivery Phone
+                              </p>
+                              <p className="mt-1 font-medium text-gray-800">
+                                {order.delivery_phone}
+                              </p>
+                            </div>
+                          </div>
+                        </details>
+
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
+                          <div>
+                            <p className="text-xs text-gray-500">
+                              Payment Status
+                            </p>
+                            <span
+                              className={`mt-1 inline-block rounded-full px-3 py-1 text-xs font-semibold capitalize ${paymentStyles}`}
+                            >
+                              {order.payment_status}
+                            </span>
+                          </div>
+
+                          <div className="text-right">
+                            <p className="text-xs text-gray-500">Order Total</p>
+                            <p className="mt-1 text-lg font-bold text-gray-900">
+                              ₦{Number(order.subtotal).toLocaleString('en-NG')}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           <button
             type="button"
