@@ -1165,6 +1165,11 @@ const Adminpage = () => {
                                     </p>
 
                                     <p className="mt-1 text-xs text-gray-500">
+                                      {item.size && (
+                                        <span className="mr-2 font-semibold text-pink-600">
+                                          Size: {item.size}
+                                        </span>
+                                      )}
                                       {formatPrice(item.unitPrice)} ×{' '}
                                       {item.quantity}
                                     </p>
