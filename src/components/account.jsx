@@ -369,6 +369,12 @@ const Account = () => {
                                     {item.productName}
                                   </p>
                                   <p className="mt-1 text-xs text-gray-500">
+                                    {item.size && (
+                                      <span>
+                                        Size: {item.size}{' '}
+                                        <span className="mx-1">·</span>
+                                      </span>
+                                    )}
                                     Quantity: {item.quantity}
                                   </p>
                                 </div>

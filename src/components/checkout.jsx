@@ -134,6 +134,7 @@ const Checkout = () => {
             items: cart.map((item) => ({
               productId: Number(item.id),
               quantity: Number(item.quantity),
+              size: item.size,
             })),
           }),
         });
