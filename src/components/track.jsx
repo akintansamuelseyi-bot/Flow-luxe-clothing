@@ -245,9 +245,20 @@ const Trackpage = () => {
                       key={index}
                       className="mb-3 flex justify-between gap-3 text-sm"
                     >
-                      <span className="text-gray-600">
-                        {item.productName} × {item.quantity}
-                      </span>
+                      <div>
+                        <p className="font-medium text-gray-800">
+                          {item.productName}
+                        </p>
+
+                        <p className="mt-1 text-xs text-gray-500">
+                          {item.size && (
+                            <span>
+                              Size: {item.size} <span className="mx-1">·</span>
+                            </span>
+                          )}
+                          Quantity: {item.quantity}
+                        </p>
+                      </div>
                       <strong className="text-gray-900">
                         {formatPrice(item.subtotal)}
                       </strong>
