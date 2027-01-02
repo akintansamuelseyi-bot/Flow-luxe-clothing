@@ -18,6 +18,10 @@ const Checkout = () => {
   const { cart, cartCount, cartTotal } = useShopping();
   const navigate = useNavigate();
   const [isProcessing, setIsProcessing] = useState(false);
+  const [pendingOrderId, setPendingOrderId] = useState(() => {
+    const savedOrderId = sessionStorage.getItem('flowLuxePendingOrderId');
+    return savedOrderId ? Number(savedOrderId) : null;
+  });
 
   const [customerDetails, setCustomerDetails] = useState({
     fullName: '',
@@ -69,47 +73,141 @@ const Checkout = () => {
       setIsProcessing(true);
       setMessage('');
 
-      // Step 1: Create the order.
-      const orderResponse = await fetch(`${API_URL}/orders`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          deliveryName: customerDetails.fullName,
-          deliveryAddress: [customerDetails.address, customerDetails.apartment]
-            .filter(Boolean)
-            .join(', '),
-          deliveryCity: customerDetails.city,
-          deliveryState: customerDetails.state,
-          deliveryPhone: customerDetails.phone,
-          items: cart.map((item) => ({
-            productId: Number(item.id),
-            quantity: Number(item.quantity),
-          })),
-        }),
-      });
+      // Step 1: Check an existing order before reusing it.
+      let orderId = pendingOrderId;
 
-      const orderData = await orderResponse.json();
+      if (orderId) {
+        const ordersResponse = await fetch(`${API_URL}/orders/my-orders`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
-      if (!orderResponse.ok || !orderData.order?.id) {
-        throw new Error(orderData.message || 'Unable to create your order.');
+        const ordersData = await ordersResponse.json();
+
+        if (!ordersResponse.ok) {
+          throw new Error(
+            ordersData.message || 'Unable to verify your previous order.'
+          );
+        }
+
+        const existingOrder = ordersData.orders?.find(
+          (order) => Number(order.order_id) === Number(orderId)
+        );
+
+        if (!existingOrder) {
+          sessionStorage.removeItem('flowLuxePendingOrderId');
+          setPendingOrderId(null);
+          orderId = null;
+        } else if (existingOrder.payment_status === 'paid') {
+          throw new Error(
+            'This order has already been paid. Please check your order history.'
+          );
+        } else if (
+          existingOrder.payment_status === 'refunded' ||
+          existingOrder.order_status === 'cancelled'
+        ) {
+          sessionStorage.removeItem('flowLuxePendingOrderId');
+          setPendingOrderId(null);
+          orderId = null;
+        }
+      }
+
+      if (!orderId) {
+        const orderResponse = await fetch(`${API_URL}/orders`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            deliveryName: customerDetails.fullName,
+            deliveryAddress: [
+              customerDetails.address,
+              customerDetails.apartment,
+            ]
+              .filter(Boolean)
+              .join(', '),
+            deliveryCity: customerDetails.city,
+            deliveryState: customerDetails.state,
+            deliveryPhone: customerDetails.phone,
+            items: cart.map((item) => ({
+              productId: Number(item.id),
+              quantity: Number(item.quantity),
+            })),
+          }),
+        });
+
+        const orderData = await orderResponse.json();
+
+        if (!orderResponse.ok || !orderData.order?.id) {
+          throw new Error(orderData.message || 'Unable to create your order.');
+        }
+
+        orderId = orderData.order.id;
+
+        setPendingOrderId(orderId);
+        sessionStorage.setItem('flowLuxePendingOrderId', String(orderId));
       }
 
       // Step 2: Initialize Paystack payment.
-      const paymentResponse = await fetch(`${API_URL}/payments/initialize`, {
+      let paymentResponse = await fetch(`${API_URL}/payments/initialize`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          orderId: orderData.order.id,
-        }),
+        body: JSON.stringify({ orderId }),
       });
 
-      const paymentData = await paymentResponse.json();
+      let paymentData = await paymentResponse.json();
+
+      // If an existing pending payment is found, verify it first.
+      if (paymentResponse.status === 409 && paymentData.payment?.reference) {
+        const existingReference = paymentData.payment.reference;
+
+        const verifyResponse = await fetch(`${API_URL}/payments/verify`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ reference: existingReference }),
+        });
+
+        const verifyData = await verifyResponse.json();
+
+        // Payment was already successful.
+        if (verifyResponse.ok && verifyData.success) {
+          window.location.assign(
+            `/payment/callback?reference=${encodeURIComponent(existingReference)}`
+          );
+          return;
+        }
+
+        // Only retry when Paystack confirms the previous attempt failed or was abandoned.
+        if (
+          verifyData.paymentStatus !== 'failed' &&
+          verifyData.paymentStatus !== 'abandoned'
+        ) {
+          throw new Error(
+            verifyData.message ||
+              'Your previous payment is still being checked. Please try again shortly.'
+          );
+        }
+
+        // Previous attempt failed or was abandoned. Start a fresh attempt.
+        paymentResponse = await fetch(`${API_URL}/payments/initialize`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ orderId }),
+        });
+
+        paymentData = await paymentResponse.json();
+      }
 
       if (!paymentResponse.ok || !paymentData.payment?.authorization_url) {
         throw new Error(paymentData.message || 'Unable to initialize payment.');

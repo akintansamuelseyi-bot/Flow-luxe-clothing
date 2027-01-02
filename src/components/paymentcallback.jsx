@@ -61,6 +61,7 @@ const PaymentCallback = () => {
 
         if (isMounted) {
           clearCart();
+          sessionStorage.removeItem('flowLuxePendingOrderId');
 
           setPaymentStatus({
             status: 'success',
