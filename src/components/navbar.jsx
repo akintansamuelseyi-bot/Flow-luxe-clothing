@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import useAuth from '../context/useAuth';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -15,6 +16,32 @@ import { useShopping } from '../context/useshopping';
 import { API_URL } from '../services/api';
 
 const Navbar = () => {
+  const shouldReduceMotion = useReducedMotion();
+
+  const cascade = {
+    hidden: {
+      opacity: 0,
+      y: shouldReduceMotion ? 0 : -22,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: shouldReduceMotion ? 0 : 0.7,
+        ease: [0.22, 1, 0.36, 1],
+      },
+    },
+  };
+
+  const stagger = {
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren: shouldReduceMotion ? 0 : 0.12,
+        delayChildren: shouldReduceMotion ? 0 : 0.1,
+      },
+    },
+  };
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [showMobileSearch, setShowMobileSearch] = useState(false);
@@ -92,24 +119,37 @@ const Navbar = () => {
       {/* Main Navbar */}
       <nav className="relative z-30 w-full bg-gray-200 shadow-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-2 md:h-18 md:px-10">
-          {/* Brand Name */}
-          <Link to="/" onClick={closeMenu} className="shrink-0">
-            <h1 className="font-runethia transition-colors hover:text-pink-700">
-              Flow-Luxe
-            </h1>
-          </Link>
+          {/* Brand Logo and Name */}
+          <motion.div
+            variants={cascade}
+            initial="hidden"
+            animate="visible"
+            className="flex shrink-0 items-center gap-2"
+          >
+            <Link
+              to="/"
+              onClick={closeMenu}
+              className="flex items-center gap-2"
+            >
+              <img
+                src={storeLogo || logo}
+                alt="Flow Luxe Clothing"
+                className="h-12 w-auto object-contain md:h-16"
+              />
 
-          {/* Brand Logo */}
-          <Link to="/" onClick={closeMenu} className="shrink-0">
-            <img
-              src={storeLogo || logo}
-              alt="Flow Luxe Clothing"
-              className="h-14 w-auto object-contain md:h-16"
-            />
-          </Link>
+              <span className="font-runethia text-lg text-[#1d0e05] transition-colors hover:text-pink-700 sm:text-xl">
+                Flow-Luxe
+              </span>
+            </Link>
+          </motion.div>
 
           {/* Desktop Navigation */}
-          <ul className="hidden items-center gap-5 lg:flex xl:gap-8">
+          <motion.ul
+            variants={stagger}
+            initial="hidden"
+            animate="visible"
+            className="hidden items-center gap-5 lg:flex xl:gap-8"
+          >
             {mainLinks.map((link) => (
               <li key={link.path}>
                 <Link
@@ -120,10 +160,13 @@ const Navbar = () => {
                 </Link>
               </li>
             ))}
-          </ul>
+          </motion.ul>
 
           {/* Desktop Search */}
-          <form
+          <motion.form
+            variants={cascade}
+            initial="hidden"
+            animate="visible"
             onSubmit={handleSearch}
             className="hidden max-w-52 flex-1 items-center rounded-full border border-white bg-violet-50 px-3 shadow-inner lg:flex xl:max-w-64"
           >
@@ -139,10 +182,16 @@ const Navbar = () => {
             <button type="submit" aria-label="Submit search">
               <Search size={19} className="text-gray-600" />
             </button>
-          </form>
+          </motion.form>
 
           {/* Desktop Shopping Actions */}
-          <div className="hidden items-center gap-4 md:flex">
+          {/* Desktop Shopping Actions */}
+          <motion.div
+            variants={stagger}
+            initial="hidden"
+            animate="visible"
+            className="hidden items-center gap-4 md:flex"
+          >
             {/* Wishlist */}
             <Link
               to="/wishlist"
@@ -188,7 +237,7 @@ const Navbar = () => {
                     : 'Login'}
               </h3>
             </Link>
-          </div>
+          </motion.div>
 
           {/* Mobile Menu Button */}
           <button
@@ -216,7 +265,7 @@ const Navbar = () => {
       />
 
       {/* Mobile Drawer */}
-      <aside
+      <motion.aside
         id="mobile-navigation"
         inert={!isOpen}
         className={`fixed left-0 top-0 z-50 flex h-screen w-[50vw] flex-col overflow-y-auto bg-violet-50 shadow-2xl transition-transform duration-300 ease-in-out md:hidden ${
@@ -224,6 +273,12 @@ const Navbar = () => {
         }`}
         aria-label="Mobile navigation"
         aria-hidden={!isOpen}
+        initial={{ x: '-100%' }}
+        animate={{ x: isOpen ? 0 : '-100%' }}
+        transition={{
+          duration: shouldReduceMotion ? 0 : 0.45,
+          ease: [0.22, 1, 0.36, 1],
+        }}
       >
         {/* Drawer Header */}
         <div className="flex items-center justify-between border-b border-violet-200 px-4 py-5">
@@ -240,9 +295,14 @@ const Navbar = () => {
         </div>
 
         {/* Navigation Links */}
-        <ul className="flex flex-col gap-7 px-5 py-8">
+        <motion.ul
+          variants={stagger}
+          initial="hidden"
+          animate={isOpen ? 'visible' : 'hidden'}
+          className="flex flex-col gap-7 px-5 py-8"
+        >
           {mobileLinks.map((link) => (
-            <li key={link.path}>
+            <motion.li key={link.path} variants={cascade}>
               <Link
                 to={link.path}
                 onClick={closeMenu}
@@ -250,9 +310,9 @@ const Navbar = () => {
               >
                 {link.name}
               </Link>
-            </li>
+            </motion.li>
           ))}
-        </ul>
+        </motion.ul>
 
         {/* Drawer Footer */}
         <div className="mt-auto border-t border-violet-200 px-5 py-5">
@@ -260,7 +320,7 @@ const Navbar = () => {
             Your Style. Your Confidence. Your FLOW.
           </p>
         </div>
-      </aside>
+      </motion.aside>
 
       {/* Mobile Search Panel */}
       {showMobileSearch && (

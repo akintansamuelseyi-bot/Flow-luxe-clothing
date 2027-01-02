@@ -34,17 +34,23 @@ const Testimonial = () => {
   });
 
   return (
-    <section ref={sectionRef} className="w-full border  bg-violet-50">
+    <section
+      ref={sectionRef}
+      className="w-full border-t border-[#eadde1] bg-violet-50"
+    >
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:px-12 lg:px-16">
         {/* Section Heading */}
-        <div className="mb-12 text-center">
-          <p className="mb-2 font-semibold text-pink-400">Testimonials</p>
+        <div className="mb-12 max-w-3xl text-left">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-pink-500">
+            Customers Review
+          </p>
 
-          <h2 className="mb-4 text-[24px] font-bold text-gray-800 md:text-[30px]">
-            What Our Customers Say
+          <h2 className="mb-4 text-3xl font-semibold leading-tight tracking-tight text-gray-900 sm:text-4xl md:text-5xl">
+            Loved by Women.
+            <span className="block text-pink-400">Worn with Confidence.</span>
           </h2>
 
-          <p className="mx-auto max-w-2xl text-[14px] leading-6 text-gray-500 md:text-[16px]">
+          <p className="max-w-2xl text-sm leading-7 text-gray-500 md:text-base">
             We love making women feel confident, beautiful, and comfortable in
             their own style. Here's what some of our customers have to say about
             their FLOW LUXE experience.
@@ -121,5 +127,4 @@ const Testimonial = () => {
     </section>
   );
 };
-
 export default Testimonial;

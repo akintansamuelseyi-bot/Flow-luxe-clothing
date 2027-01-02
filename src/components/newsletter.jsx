@@ -52,17 +52,18 @@ const Newsletter = () => {
     <div className="w-full bg-violet-50">
       <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8 lg:px-12">
         <div className="flex flex-col rounded-bl-4xl border border-pink-200 p-5">
-          <h1 className="mb-4 font-bold md:text-[40px]">
-            Subscribe To Our Newsletter To Stay In The Flow
-          </h1>
+          <div className="mb-5 max-w-3xl text-left">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-pink-500">
+              Stay Connected
+            </p>
 
-          <p>
-            Be the first to discover our new arrivals,
-            <span className="text-pink-500">
-              our exclusive offers, styling inspiration,
-            </span>{' '}
-            and everything new at FLOW LUXE
-          </p>
+            <h2 className="text-3xl font-semibold leading-tight tracking-tight text-gray-900 sm:text-4xl md:text-5xl">
+              A Little More
+              <span className="block text-pink-400">
+                FLOW LUXE in Your Inbox.
+              </span>
+            </h2>
+          </div>
 
           <form onSubmit={handleSubscribe}>
             <input
@@ -77,7 +78,7 @@ const Newsletter = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className="my-4 w-30 rounded-2xl border border-white/80 bg-violet-50 p-2 shadow-[inset_2px_2px_5px_#d9c5cc,inset_-2px_-2px_5px_#ffffff] transition-all duration-300 hover:-translate-y-1 disabled:opacity-50"
+              className="my-4 rounded-2xl border border-pink-200 bg-violet-50 px-8 py-3 font-semibold text-pink-400 shadow-[inset_2px_2px_5px_#d9c5cc,inset_-2px_-2px_5px_#ffffff] transition-all duration-300 hover:-translate-y-1 hover:bg-pink-50 hover:text-pink-500 hover:shadow-md active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isLoading ? 'Joining...' : 'Join Us'}
             </button>
@@ -90,10 +91,9 @@ const Newsletter = () => {
           )}
 
           <p className="py-4">
-            This section is completely optional. Subscribe with your email to
-            receive updates about our new arrivals, exclusive offers, discount
-            sales, restocks, and other exciting FLOW LUXE updates so you never
-            miss a great deal.
+            This section is completely optional. Join us to receive updates
+            about our new arrivals, exclusive offers, discount sales, restocks,
+            and other exciting FLOW LUXE updates so you never miss a great deal.
           </p>
         </div>
       </div>
