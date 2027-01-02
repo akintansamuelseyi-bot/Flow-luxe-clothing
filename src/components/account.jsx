@@ -270,13 +270,17 @@ const Account = () => {
                           <h3 className="font-bold text-gray-900">
                             Order #{order.order_id}
                           </h3>
-                          <p className="mt-1 text-xs text-gray-500">
-                            {new Date(order.created_at).toLocaleDateString(
+                          <p className="text-gray-500">
+                            {new Date(order.created_at).toLocaleString(
                               'en-NG',
                               {
                                 day: 'numeric',
                                 month: 'long',
                                 year: 'numeric',
+                                hour: 'numeric',
+                                minute: '2-digit',
+                                hour12: true,
+                                timeZone: 'Africa/Lagos',
                               }
                             )}
                           </p>
